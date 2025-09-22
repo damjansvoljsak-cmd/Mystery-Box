@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<title>Aktualov Mystery Box</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+html, body {
+  margin:0; padding:0; height:100%; width:100%;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#0051a8; color:white; overflow-x:hidden;
+}
+body {
+  display:flex; justify-content:center; align-items:flex-start; text-align:center;
+  min-height:100vh; padding-top:20px;
+}
+.container {
+  display:flex; flex-direction: column; align-items:center;
+  width:90vw; max-width:400px;
+}
+h1 {
+  font-family:'Bungee', cursive;
+  font-size:8vw; margin-bottom:2vh; text-shadow:2px 2px 8px rgba(0,0,0,0.5);
+}
+#pinInput {
+  font-size:5vw; padding:1vh 2vw; border-radius:15px; border:none; outline:none;
+  text-align:center; margin-bottom:2vh; width:100%; max-width:250px;
+  background: rgba(255,255,255,0.1); color:white;
+}
+#message {
+  font-family:'Russo One', sans-serif;
+  font-size:6vw; font-weight:bold; min-height:6vh; margin-top:4vh;
+  text-shadow:1px 1px 5px rgba(0,0,0,0.7);
+}
+.light {
+  width:25vw; max-width:150px; height:25vw; max-height:150px; border-radius:50%;
+  margin-top:2vh; box-shadow:0 0 20px rgba(0,0,0,0.6);
+  background-color:#444; display:flex; justify-content:center; align-items:center;
+  transition:background 0.3s, box-shadow 0.3s;
+}
+.green { background-color:#28a745; box-shadow:0 0 60px #28a745; }
+.red { background-color:#dc3545; box-shadow:0 0 60px #dc3545; }
+.orange { background-color:orange; box-shadow:0 0 60px orange; }
+@keyframes blink { 0%,100%{box-shadow:0 0 20px rgba(0,0,0,0.6);} 50%{box-shadow:0 0 60px rgba(0,0,0,0.9);} }
+.light.blink { animation: blink 1s infinite; }
+.numpad { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:220px; width:100%; margin-top:2vh; }
+.numpad button {
+  background:#d4d4d4; color:black; border-radius:50%; font-size:5vw; font-weight:bold;
+  padding:15px; box-shadow:0 3px 6px rgba(0,0,0,0.3); border:none; cursor:pointer; transition:all 0.2s; user-select:none;
+}
+.numpad button:hover, .numpad button:active { transform:scale(0.95); box-shadow:0 2px 4px rgba(0,0,0,0.2); }
+
+.pins-section { margin-top:4vh; text-align:center; width:100%; }
+.pins-section h2 { font-size:4vw; margin-bottom:1vh; }
+.pins-list { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+.pins-list span { font-size:3.5vw; font-weight:bold; }
+.used { color:red; text-decoration:line-through; }
+.reset-btn { margin-top:10px; padding:5px 10px; font-size:1rem; border-radius:5px; border:none; cursor:pointer; background:#ff4444; color:white; }
+.reset-btn:hover { background:#cc0000; }
+
+.admin-panel {
+  position:fixed; top:20px; right:-360px; width:340px; background:rgba(0,0,0,0.95);
+  padding:15px; border-radius:10px; transition:right 0.3s; z-index:999; text-align:center; max-height:90vh; overflow-y:auto;
+}
+.admin-panel.show { right:20px; }
+.admin-panel input { font-size:4vw; padding:0.5vh 1vw; border-radius:5px; border:none; margin-bottom:5px; width:100%; text-align:center; }
+.admin-panel button { font-size:4vw; padding:1vh 2vw; margin-bottom:5px; width:100%; }
+.admin-toggle { position:fixed; top:20px; left:20px; background:#ffcc00; color:black; padding:10px 15px; border-radius:10px; cursor:pointer; font-weight:bold; z-index:999; }
+.admin-toggle:hover { background:#ffaa00; }
+.pin-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:3px; background: rgba(255,255,255,0.1); padding:3px 6px; border-radius:5px; }
+.pin-item span { font-size:3.5vw; flex-grow:1; text-align:left; word-break: break-word; }
+.pin-item button { font-size:3vw; padding:2px 6px; background:red; border:none; color:white; border-radius:5px; cursor:pointer; }
+
+@media (min-width:768px){
+  h1{font-size:3rem;}
+  #pinInput{font-size:2rem; width:250px;}
+  #message{font-size:2rem;}
+  .pins-section h2{font-size:1.5rem;}
+  .pins-list span{font-size:1.2rem;}
+  .numpad button{font-size:1.5rem; padding:15px;}
+  .admin-panel input{font-size:1.2rem;}
+  .admin-panel button{font-size:1.2rem;}
+  .pin-item span{font-size:1rem;}
+  .pin-item button{font-size:0.9rem;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Aktualov Mystery Box</h1>
+  <input type="password" id="pinInput" maxlength="12" placeholder="Vnesi PIN" readonly>
+  <div class="numpad">
+    <button data-num="1">1</button><button data-num="2">2</button><button data-num="3">3</button>
+    <button data-num="4">4</button><button data-num="5">5</button><button data-num="6">6</button>
+    <button data-num="7">7</button><button data-num="8">8</button><button data-num="9">9</button>
+    <button data-num="C">C</button><button data-num="0">0</button><button data-num="OK">OK</button>
+  </div>
+  <div id="light" class="light"></div>
+  <div id="message"></div>
+  <div class="pins-section">
+    <h2>Že uporabljeni PIN-i</h2>
+    <div class="pins-list" id="usedPinsContainer"></div>
+  </div>
+</div>
+
+<div class="admin-toggle" onclick="toggleAdminPanel()">Admin</div>
+<div class="admin-panel" id="adminPanel">
+  <input type="text" id="adminInput" placeholder="Admin koda">
+  <button onclick="loginAdmin()">Prijava</button>
+  <div id="adminControls" style="display:none;">
+    <input type="text" id="newPinInput" placeholder="Dodaj PIN (4-12 znakov)">
+    <button onclick="addNewPin()">Dodaj PIN</button>
+    <button class="reset-btn" onclick="resetPins()">Ponastavi igro</button>
+    <h4>Vsi PIN-i za igro</h4>
+    <div id="allPinsContainer"></div>
+  </div>
+</div>
+
+<script>
+let validPins = JSON.parse(localStorage.getItem('validPins')) || [];
+let usedPins = JSON.parse(localStorage.getItem('usedPins')) || [];
+let isAdmin = false;
+
+function updatePinsDisplay(){
+  const usedContainer = document.getElementById('usedPinsContainer');
+  const allContainer = document.getElementById('allPinsContainer');
+  usedContainer.innerHTML=''; allContainer.innerHTML='';
+  usedPins.forEach(pin => {
+    const span = document.createElement('span');
+    span.textContent = pin; span.className='used';
+    usedContainer.appendChild(span);
+  });
+  if(isAdmin){
+    validPins.forEach(pin => {
+      const div = document.createElement('div'); div.className='pin-item';
+      const span = document.createElement('span'); span.textContent=pin; div.appendChild(span);
+      const btn = document.createElement('button'); btn.textContent='Izbriši'; btn.onclick = ()=>{ deletePin(pin); };
+      div.appendChild(btn); allContainer.appendChild(div);
+    });
+  }
+}
+
+function toggleAdminPanel(){ document.getElementById('adminPanel').classList.toggle('show'); }
+
+function loginAdmin(){
+  const adminInput = document.getElementById("adminInput").value;
+  if(adminInput==="admin123"){ isAdmin=true; document.getElementById("adminControls").style.display="block"; document.getElementById("adminInput").style.display="none"; updatePinsDisplay(); }
+  else{ alert("Napačna koda!"); }
+}
+
+function addNewPin(){
+  const pin=document.getElementById("newPinInput").value.trim();
+  if(pin && !validPins.includes(pin)){ validPins.push(pin); localStorage.setItem('validPins',JSON.stringify(validPins)); document.getElementById("newPinInput").value=''; updatePinsDisplay(); }
+  else{ alert("PIN je že v seznamu ali ni veljaven!"); }
+}
+
+function deletePin(pin){ 
+  validPins=validPins.filter(p=>p!==pin); 
+  usedPins=usedPins.filter(p=>p!==pin); 
+  localStorage.setItem('validPins',JSON.stringify(validPins)); 
+  localStorage.setItem('usedPins',JSON.stringify(usedPins)); 
+  updatePinsDisplay(); 
+}
+
+function resetPins(){ 
+  if(confirm("Ali res želite ponastaviti igro?")){
+    validPins=[]; usedPins=[]; 
+    localStorage.removeItem('validPins'); 
+    localStorage.removeItem('usedPins'); 
+    updatePinsDisplay(); 
+    document.getElementById("adminControls").style.display="none"; 
+    document.getElementById("adminInput").style.display="block"; 
+    isAdmin=false; 
+  } 
+}
+
+function addNumber(num){
+  const input=document.getElementById("pinInput");
+  if(num==="C"){ input.value=''; return; }
+  if(num==="OK"){ checkPin(); return; }
+  if(input.value.length<12) input.value+=num;
+}
+
+function checkPin(){
+  const input = document.getElementById("pinInput").value;
+  const light = document.getElementById("light");
+  const message = document.getElementById("message");
+  if(validPins.includes(input) && input.length>=4){
+    if(usedPins.includes(input)){
+      light.className="light orange blink"; 
+      message.textContent="Koda je že bila uporabljena!";
+    } else {
+      light.className="light green blink"; 
+      message.textContent="Imate srečo – odprli ste Mystery Box!";
+      usedPins.push(input); 
+      localStorage.setItem('usedPins',JSON.stringify(usedPins)); 
+      updatePinsDisplay();
+    }
+  } else { 
+    light.className="light red blink"; 
+    message.textContent="Več sreče prihodnjič!"; 
+  }
+  setTimeout(()=>{ light.className="light"; message.textContent=''; document.getElementById("pinInput").value=''; },12000);
+}
+
+// Aktiviramo gumbke šele, ko se DOM naloži
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('.numpad button').forEach(btn=>{
+    btn.addEventListener('click',()=>{ addNumber(btn.dataset.num); btn.classList.add('active'); setTimeout(()=>btn.classList.remove('active'),100); });
+  });
+  // Vedno izpišemo uporabljene PIN-e ob odpiranju
+  updatePinsDisplay();
+});
+</script>
+</body>
+</html>
